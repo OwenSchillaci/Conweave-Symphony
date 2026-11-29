@@ -8,6 +8,7 @@ with a controllable network hotspot and rank processing delay.
 - [Committed results and comparison figure](results/profile-f/README.md)
 - [Validation and historical references](docs/experiment-reference.md)
 - [Analysis commands and directory guide](analysis/README.md)
+- [Verified technical bundle: commits, commands, results and open concerns](docs/technical-bundle.md)
 
 ## Build the simulator
 
