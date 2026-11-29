@@ -7,15 +7,15 @@ write to a new output directory.
 out=$(mktemp -d)
 
 # ECMP + DCQCN, a single four-rank ring on the 100 Gb/s reference fabric.
-python3 analysis/run_ring_suite.py single_ring --built --routing ecmp \
+python3 -m analysis.historical.ring.run_ring_suite single_ring --built --routing ecmp \
     --output-dir "$out/ring"
 
 # ConWeave timing on an unloaded Profile F fabric.
-python3 analysis/run_profile_f.py --build build --output "$out/quiet" \
+python3 -m analysis.run_profile_f --build build --output "$out/quiet" \
     --seed 1 --chunk 16384 --scenarios clean --treatments conweave --check quiet
 
 # DCQCN vs fixed-alpha Symphony across a shared 10 Gb/s egress.
-python3 analysis/run_symphony_two_flow.py --build-dir build \
+python3 -m analysis.historical.symphony.run_symphony_two_flow --build-dir build \
     --output-dir "$out/two-flow"
 ```
 

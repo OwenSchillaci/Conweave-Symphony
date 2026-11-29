@@ -61,13 +61,13 @@ From the ns-3.19 checkout with Matplotlib installed, use new writable output dir
 
 ```bash
 ./waf build
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-pilot-complete \
   --scenarios clean hotspot skew both \
   --treatments dcqcn symphony conweave conweave-symphony \
   --seed 1 --chunk 524288 --workers 4 --mark-provenance --pilot-detail
 
-python3 analysis/analyze_profile_f_pilot.py mix/output/profile-f-pilot-complete
+python3 -m analysis.historical.profile_f.analyze_profile_f_pilot mix/output/profile-f-pilot-complete
 ```
 
 For artifact reproducibility checks, pass the original standalone output tree with `--standalone-reference`. To reproduce the observation-only check, repeat the runner command with a separate output tree and omit `--pilot-detail`, then pass that tree as `--provenance-only-reference`. The analyzer compares existing result files byte for byte. The standard runner writes CCT, overlap and both-case fabric plots. The analyzer adds `pilot-summary.csv`, `fabric-ports.csv`, `symphony-exclusion-decisions.csv`, feedback, congestion, and rate-recovery plots, and per-run sender recovery and VOQ flush CSVs. All 14 Python tests and all five point-to-point C++ cases passed.

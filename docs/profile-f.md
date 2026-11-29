@@ -57,3 +57,29 @@ at that ToR's host-facing dequeue can still reach DCQCN.
 The runner defaults to the three standalone treatments. The
 [ten-seed recipe](profile-f-seeds-1-10.md#reproduction) explicitly selects
 all five and saves the inputs and measurements for each run.
+
+## Egress-aware alpha experiments
+
+| Runner selector | Marking and feedback |
+| --- | --- |
+| `conweave-symphony-egress` | Egress-aware marking, switch-wide alpha adaptation, shared CE |
+| `conweave-symphony-egress-separated` | Egress-aware marking, switch-wide alpha adaptation, queue-only NOTIFY |
+| `conweave-symphony-egress-alpha` | Egress-aware marking, same-egress alpha adaptation, shared CE |
+| `conweave-symphony-egress-alpha-separated` | Egress-aware marking, same-egress alpha adaptation, queue-only NOTIFY |
+
+The same-egress variants enable `SYMPHONY_EGRESS_ALPHA 1` with adaptive
+Symphony mode 3. The alpha window counts every observed collective packet
+in its denominator. An outpacing packet contributes to the numerator when
+an earlier step of the same collective is queued on that egress. This check
+uses the pre-update progress reference and runs before the marking draw.
+
+## Wall-clock limits and run status
+
+The runner uses a 120-second wall-clock limit per simulator process across
+all treatments and chunk sizes. Each batch writes `run-status.csv` with
+`completed`, `timed_out`, or `failed` for every scheduled case. The
+`wall_seconds` field measures elapsed time for the case, including output
+processing. `timeout_seconds` records the limit applied to the simulator.
+A timed-out case keeps its partial log and appears in the status file.
+`summary.csv` contains the completed cases, and a batch with incomplete
+cases exits with a nonzero status after writing both files.

@@ -31,7 +31,7 @@ export PROFILE_F_PROVENANCE_RESULTS="$PROFILE_F_SHARED_CE_RESULTS"
 export PROFILE_F_PROVENANCE_CONTROL="$fixtures/profile-f-provenance-control/both/conweave-symphony"
 export PROFILE_F_SEPARATED_RESULTS="$fixtures/profile-f-five-treatment"
 export PROFILE_F_SEPARATED_UNTRACED="$fixtures/profile-f-separated-untraced/both/conweave-symphony-separated"
-python3 -m unittest discover -s analysis -v
+python3 -m unittest discover -s analysis/tests -v
 ```
 
 ## Reanalyze a saved sweep
@@ -44,7 +44,7 @@ saved="$PWD/analysis/figures"
 out=$(mktemp -d)
 cp -a "$saved/profile-f-seeds-1-10"/seed-{2..10} \
       "$saved/profile-f-seeds-1-10/trace-seed-5" "$out/"
-python3 analysis/analyze_profile_f_sweep.py "$out" \
+python3 -m analysis.historical.profile_f.analyze_profile_f_sweep "$out" \
   --seed-one "$saved/profile-f-five-treatment" \
   --trace-seed-five "$out/trace-seed-5"
 ```

@@ -83,19 +83,19 @@ probe_results=mix/output/profile-f-ordering
 sweep=mix/output/profile-f-seeds-1-10
 seed_one=mix/output/profile-f-five-treatment
 
-python3 analysis/build_profile_f_ordering_probe.py --base-build build --output "$probe_build"
+python3 -m analysis.diagnostics.build_profile_f_ordering_probe --base-build build --output "$probe_build"
 export LD_LIBRARY_PATH="$PWD/build${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 common=(--build "$probe_build" --chunk 524288 --mark-provenance --pilot-detail --no-plots)
-python3 analysis/run_profile_f.py "${common[@]}" --output "$probe_results/seed-2" \
+python3 -m analysis.run_profile_f "${common[@]}" --output "$probe_results/seed-2" \
   --seed 2 --scenarios hotspot --treatments conweave conweave-symphony-separated
-python3 analysis/run_profile_f.py "${common[@]}" --output "$probe_results/seed-5" \
+python3 -m analysis.run_profile_f "${common[@]}" --output "$probe_results/seed-5" \
   --seed 5 --scenarios both --treatments conweave-symphony
-python3 analysis/run_profile_f.py "${common[@]}" --output "$probe_results/seed-5-final" \
+python3 -m analysis.run_profile_f "${common[@]}" --output "$probe_results/seed-5-final" \
   --seed 5 --scenarios hotspot --treatments conweave-symphony
-python3 analysis/run_profile_f.py "${common[@]}" --output "$probe_results/seed-10" \
+python3 -m analysis.run_profile_f "${common[@]}" --output "$probe_results/seed-10" \
   --seed 10 --scenarios hotspot --treatments conweave-symphony
 
-python3 analysis/analyze_profile_f_ordering.py --sweep "$sweep" \
+python3 -m analysis.diagnostics.analyze_profile_f_ordering --sweep "$sweep" \
   --seed-one "$seed_one" --probes "$probe_results"
 ```

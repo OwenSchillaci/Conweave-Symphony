@@ -130,11 +130,11 @@ or Python-2 Waf build environment:
   ./waf build
   LD_LIBRARY_PATH="$PWD/build" build/utils/ns3.19-test-runner-optimized \
     --suite=devices-point-to-point --verbose
-  python3 -m unittest discover -s analysis -p test_figure4_workloads.py
-  python3 analysis/run_figure4_workloads.py --build build \
+  python3 -m unittest discover -s analysis/tests -p test_figure4_workloads.py
+  python3 -m analysis.historical.symphony.run_figure4_workloads --build build \
     --output mix/output/symphony-scope --chunk 524288 --profiles D \
     --seeds 1 2 3 --workers 2 --symphony-scope
-  python3 analysis/analyze_symphony_scope.py \
+  python3 -m analysis.historical.symphony.analyze_symphony_scope \
     mix/output/symphony-scope/bytes-524288/D \
     --output mix/output/symphony-scope/analysis
 
@@ -153,7 +153,7 @@ the C++ test runner.
       CNP byte snapshots and effective recovery rate transitions.
   src/point-to-point/test/point-to-point-test.cc
       Regression cases for marking and queue state.
-  analysis/run_figure4_workloads.py, analysis/analyze_symphony_scope.py
+  analysis/historical/symphony/run_figure4_workloads.py, analysis/historical/symphony/analyze_symphony_scope.py
       Matched treatment driver, trace joins and plots.
 
 Saved analysis files are in analysis/figures/symphony-scope.

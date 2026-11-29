@@ -4,7 +4,7 @@ Run commands from the simulator repository root after [building ns-3](../README.
 
 ## Symphony paper comparisons
 
-Use `analysis/run_symphony_paper.py` with a built simulator and a writable
+Use `analysis/historical/symphony/run_symphony_paper.py` with a built simulator and a writable
 output directory. Run the stages `chunks`, `gain`, `contention`, `overlap`,
 `motivation`, `tenants`, and `scales` with the same output directory. Each
 stage saves its effective scenarios, compressed logs, and processed CSVs.
@@ -16,12 +16,12 @@ expects those stage CSVs and the two-flow runner outputs under
 mkdir -p mix/output
 out=$(mktemp -d "$PWD/mix/output/symphony-paper-XXXXXX")
 for gain in 0.001 0.003 0.01; do
-    python3 analysis/run_symphony_two_flow.py --gain "$gain" --output-dir "$out/figure9/$gain"
+    python3 -m analysis.historical.symphony.run_symphony_two_flow --gain "$gain" --output-dir "$out/figure9/$gain"
 done
 for stage in chunks gain contention overlap motivation tenants scales; do
-    python3 analysis/run_symphony_paper.py "$stage" --build build --output "$out"
+    python3 -m analysis.historical.symphony.run_symphony_paper "$stage" --build build --output "$out"
 done
-python3 analysis/plot_symphony_paper.py "$out"
+python3 -m analysis.historical.symphony.plot_symphony_paper "$out"
 ```
 
 For custom ring scenarios, `RING_JOB_START_OFFSET_NS <job> <offset>` delays
@@ -39,9 +39,9 @@ output directory for each run.
 ```sh
 mkdir -p mix/output
 out=$(mktemp -d "$PWD/mix/output/symphony-figure4-XXXXXX")
-python3 analysis/run_symphony_figure4.py --build build --output "$out/smoke" --dedicated-rails --chunk 65536
+python3 -m analysis.historical.symphony.run_symphony_figure4 --build build --output "$out/smoke" --dedicated-rails --chunk 65536
 # Full-size historical reconstruction
-python3 analysis/run_symphony_figure4.py --build build --output "$out/full" --dedicated-rails --seeds 1 --modes off on late
+python3 -m analysis.historical.symphony.run_symphony_figure4 --build build --output "$out/full" --dedicated-rails --seeds 1 --modes off on late
 ```
 
 The four channels model one collective. With the default 8,000,000 bytes

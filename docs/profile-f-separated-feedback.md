@@ -55,13 +55,13 @@ From ns-3.19, use a fresh output directory:
 ./waf build
 ./test.py -s devices-point-to-point
 
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-five-treatment \
   --scenarios clean hotspot skew both \
   --treatments dcqcn symphony conweave conweave-symphony conweave-symphony-separated \
   --seed 1 --chunk 524288 --mark-provenance --pilot-detail --workers 4
 
-python3 analysis/analyze_profile_f_pilot.py mix/output/profile-f-five-treatment
+python3 -m analysis.historical.profile_f.analyze_profile_f_pilot mix/output/profile-f-five-treatment
 ```
 
-To verify the old treatments against a saved four-treatment pilot, add `--pilot-reference PATH` to the analyzer. To run only the new treatment, pass `--treatments conweave-symphony-separated`. To repeat the logging-independence check, rerun both perturbations with that treatment and `--pilot-detail`, omitting `--mark-provenance`. Set `PROFILE_F_SEPARATED_RESULTS` to the matrix root and `PROFILE_F_SEPARATED_UNTRACED` to the individual untraced run directory before running `python3 -m unittest discover -s analysis -v`. The earlier provenance and shared-CE tests use the environment variables recorded in the Profile F report.
+To verify the old treatments against a saved four-treatment pilot, add `--pilot-reference PATH` to the analyzer. To run only the new treatment, pass `--treatments conweave-symphony-separated`. To repeat the logging-independence check, rerun both perturbations with that treatment and `--pilot-detail`, omitting `--mark-provenance`. Set `PROFILE_F_SEPARATED_RESULTS` to the matrix root and `PROFILE_F_SEPARATED_UNTRACED` to the individual untraced run directory before running `python3 -m unittest discover -s analysis/tests -v`. The earlier provenance and shared-CE tests use the environment variables recorded in the Profile F report.

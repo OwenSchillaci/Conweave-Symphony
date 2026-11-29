@@ -17,4 +17,4 @@ Positive `improvement_pct` means the variant completed faster. It is
 These files were copied from `analysis/figures/profile-f-seeds-1-10/`.
 The full run logs and packet traces stay in the local artifact trees.
 The source checkout includes the [runner](../../analysis/run_profile_f.py)
-and the [sweep analyzer](../../analysis/analyze_profile_f_sweep.py).
+and the [sweep analyzer](../../analysis/historical/profile_f/analyze_profile_f_sweep.py).

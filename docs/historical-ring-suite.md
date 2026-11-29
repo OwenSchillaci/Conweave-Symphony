@@ -76,15 +76,15 @@ From the ns-3 directory, after [building the simulator](../README.md#build-the-s
 ECMP/FECMP + DCQCN, the default (`LB_MODE 0`, `CC_MODE 1`).
 
 ```sh
-python3 analysis/run_ring_suite.py single_ring --routing ecmp
-python3 analysis/run_ring_suite.py single_ring --routing conweave
+python3 -m analysis.historical.ring.run_ring_suite single_ring --routing ecmp
+python3 -m analysis.historical.ring.run_ring_suite single_ring --routing conweave
 ```
 
 Run all seven workloads with each routing mode to compare the same host placements and DCQCN settings.
 
 ```sh
-python3 analysis/run_ring_suite.py all
-python3 analysis/run_ring_suite.py all --routing conweave
+python3 -m analysis.historical.ring.run_ring_suite all
+python3 -m analysis.historical.ring.run_ring_suite all --routing conweave
 ```
 
 Each run creates `mix/output/ring_report/<workload>/<routing>/` before launch
@@ -114,15 +114,15 @@ completions, or plot generation failures. Regenerate the reports and figures
 from the saved scenarios and logs without rerunning the simulator.
 
 ```sh
-python3 analysis/run_ring_suite.py all --analyze-only
-python3 analysis/run_ring_suite.py all --routing conweave --analyze-only
+python3 -m analysis.historical.ring.run_ring_suite all --analyze-only
+python3 -m analysis.historical.ring.run_ring_suite all --routing conweave --analyze-only
 ```
 
 To analyze one log directly, run the analyzer with its saved scenario.
 
 ```sh
 output=mix/output/ring_report/single_ring/ecmp
-python3 analysis/analyze_ring.py "$output/collective.log" --config "$output/scenario.txt"
+python3 -m analysis.historical.ring.analyze_ring "$output/collective.log" --config "$output/scenario.txt"
 ```
 
 Add `--built` to launch an existing build from `build/scratch/` directly.
@@ -136,9 +136,9 @@ Rebuild the simulator before running these commands from the ns-3 directory.
 
 ```sh
 for workload in single_ring injected_rank_skew two_shared_leaves; do
-    python3 analysis/run_ring_suite.py "$workload" --symphony off
-    python3 analysis/run_ring_suite.py "$workload" --symphony log
-    python3 analysis/run_ring_suite.py "$workload" --symphony active
+    python3 -m analysis.historical.ring.run_ring_suite "$workload" --symphony off
+    python3 -m analysis.historical.ring.run_ring_suite "$workload" --symphony log
+    python3 -m analysis.historical.ring.run_ring_suite "$workload" --symphony active
 done
 ```
 

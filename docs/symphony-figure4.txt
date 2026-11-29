@@ -97,7 +97,7 @@ Figure 4(b) is a one-seed pilot ECDF. Use --seeds and --workers to extend it.
 Completed summaries are saved atomically and plots update as pairs finish.
 
 Dedicated NIC variant
-Use --dedicated-rails with analysis/run_symphony_figure4.py to select
+Use --dedicated-rails with analysis/historical/symphony/run_symphony_figure4.py to select
 the four-NIC-per-host topology. The four logical rings use one NIC each
 in host-link file order and share the existing leaf-spine fabric.
 Output goes under dedicated-rails/ in the requested output directory.

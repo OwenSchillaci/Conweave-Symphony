@@ -10,6 +10,11 @@
 
 ## Historical reproduction
 
+Run these commands as Python modules from the simulator repository root.
+The implementations are grouped by experiment under `analysis/historical/`.
+[Analysis directory guide](../analysis/README.md)
+
+
 - [Symphony comparisons](historical-symphony.md) — paper comparisons and dedicated-rail Figure 4 commands.
 - [Figure 4 reconstruction](symphony-figure4.txt), [workload and fabric study](figure4-workload-report.txt), and [egress-scope study](symphony-egress-scope.txt) — assumptions and results from those investigations.
 - [Ring suite](historical-ring-suite.md) and [original ConWeave benchmarks](historical-conweave.md) — the 100 Gb/s occupancy suite and the flow benchmarks.

@@ -34,13 +34,13 @@ From the ns-3.19 checkout, in the existing ns-3.19 build environment with Matplo
 
 ```bash
 ./waf build
-python3 -m unittest discover -s analysis
+python3 -m unittest discover -s analysis/tests
 
-MPLBACKEND=Agg python3 analysis/run_profile_f.py \
+MPLBACKEND=Agg python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-seed1-512k \
   --seed 1 --chunk 524288 --workers 3 --check matrix
 
-MPLBACKEND=Agg python3 analysis/run_profile_f.py \
+MPLBACKEND=Agg python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-quiet \
   --seed 1 --chunk 16384 --scenarios clean --treatments conweave --check quiet
 ```
@@ -64,7 +64,7 @@ Select `--treatments conweave-symphony` to run Profile F with `LB_MODE 9`, `CC_M
 
 ```bash
 ./waf build
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-combined-smoke \
   --scenarios both --treatments conweave-symphony --seed 1 \
   --chunk 262144 --background-bytes 2097152
@@ -87,16 +87,16 @@ To reproduce the correctness checks, build with the existing Waf options and ena
 ./waf build
 ./test.py -s devices-point-to-point
 
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-shared-ce-512k \
   --seed 1 --chunk 524288 --treatments conweave-symphony --workers 2
 
 for scenario in clean hotspot skew both; do
   PROFILE_F_SHARED_CE_RESULTS="mix/output/profile-f-shared-ce-512k/$scenario/conweave-symphony" \
-    python3 -m unittest discover -s analysis -v
+    python3 -m unittest discover -s analysis/tests -v
 done
 
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-standalone-validation \
   --seed 1 --chunk 524288 --workers 3 --check matrix
 ```
@@ -142,12 +142,12 @@ Run a matched traced and untraced case after rebuilding the test-enabled checkou
 ./waf build
 ./test.py -s devices-point-to-point
 
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-provenance \
   --scenarios both --treatments conweave-symphony --seed 1 --chunk 262144 \
   --background-bytes 2097152 --mark-provenance
 
-python3 analysis/run_profile_f.py \
+python3 -m analysis.run_profile_f \
   --build build --output mix/output/profile-f-provenance-control \
   --scenarios both --treatments conweave-symphony --seed 1 --chunk 262144 \
   --background-bytes 2097152
@@ -155,7 +155,7 @@ python3 analysis/run_profile_f.py \
 export PROFILE_F_PROVENANCE_RESULTS=mix/output/profile-f-provenance/both/conweave-symphony
 export PROFILE_F_PROVENANCE_CONTROL=mix/output/profile-f-provenance-control/both/conweave-symphony
 PROFILE_F_SHARED_CE_RESULTS="$PROFILE_F_PROVENANCE_RESULTS" \
-  python3 -m unittest discover -s analysis -v
+  python3 -m unittest discover -s analysis/tests -v
 
 rg 'data_uid=(32225|32709)\b|notify_uid=32597\b|decision_uid=32658\b' \
   "$PROFILE_F_PROVENANCE_RESULTS/collective.log"

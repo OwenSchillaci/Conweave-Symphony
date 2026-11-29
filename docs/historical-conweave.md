@@ -28,9 +28,9 @@ Lastly, it runs FCT analyzer `./fctAnalysis.py` and switch resource analyzer `./
 ## Plot
 You can easily plot the results using the following command:
 ```shell
-python3 ./analysis/plot_fct.py
-python3 ./analysis/plot_queue.py
-python3 ./analysis/plot_uplink.py
+python3 -m analysis.historical.conweave.plot_fct
+python3 -m analysis.historical.conweave.plot_queue
+python3 -m analysis.historical.conweave.plot_uplink
 ```
 
 The outcome figures are located at `./analysis/figures`. 

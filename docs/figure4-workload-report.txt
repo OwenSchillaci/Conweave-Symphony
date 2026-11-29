@@ -233,11 +233,11 @@ this investigation.
 
 Source and reproducing
 ----------------------
-  analysis/figure4_workloads.py
+  analysis/historical/symphony/figure4_workloads.py
       workload, manifest_text, topology, analyze.
-  analysis/run_figure4_workloads.py
+  analysis/historical/symphony/run_figure4_workloads.py
       scenario_text, inspect, run_pair, plot_and_report.
-  analysis/test_figure4_workloads.py
+  analysis/tests/test_figure4_workloads.py
       Workload, dependency, reduction and bound regressions.
   scratch/figure4-collective.h
       StartFigure4Transfer, ScheduleFigure4Collective,
@@ -248,7 +248,7 @@ Source and reproducing
       Opt-in workload setup, QP completion dispatch, and telemetry hooks.
   src/point-to-point/model/switch-node.{h,cc}
       Optional observer for existing mark decisions.
-  analysis/run_symphony_figure4.py
+  analysis/historical/symphony/run_symphony_figure4.py
       Relabels the NIC payload floor.
 
 Use a checkout built with the repository Dockerfile, or configure/build
@@ -257,18 +257,18 @@ The following diagnostics use a normal fresh build under build/.
 The investigation used the equivalent temporary build in
 /tmp/symphony-rails-build, linked against the checkout modules.
 
-  python3 -m unittest discover -s analysis -p test_figure4_workloads.py
-  python3 analysis/run_figure4_workloads.py --build build \
+  python3 -m unittest discover -s analysis/tests -p test_figure4_workloads.py
+  python3 -m analysis.historical.symphony.run_figure4_workloads --build build \
     --output mix/output/figure4-workloads --chunk 262144 \
     --profiles A B C D E --seeds 1 2 --workers 5
-  python3 analysis/run_figure4_workloads.py --build build \
+  python3 -m analysis.historical.symphony.run_figure4_workloads --build build \
     --output mix/output/figure4-workloads --chunk 262144 \
     --profiles E --seeds 1 --uplink-gbps 20
-  python3 analysis/run_figure4_workloads.py --plot-only \
+  python3 -m analysis.historical.symphony.run_figure4_workloads --plot-only \
     --output mix/output/figure4-workloads --chunk 262144
-  python3 analysis/run_figure4_workloads.py --analyze-only \
+  python3 -m analysis.historical.symphony.run_figure4_workloads --analyze-only \
     --output mix/output/figure4-accounting --chunk 8000000
-  python3 analysis/run_figure4_workloads.py \
+  python3 -m analysis.historical.symphony.run_figure4_workloads \
     --output mix/output/figure4-accounting --chunk 8000000 \
     --archived-summary mix/output/symphony_figure4/dedicated-rails/bytes-8000000/seed-1/off/summary.json
 

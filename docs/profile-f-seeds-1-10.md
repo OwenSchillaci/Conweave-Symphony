@@ -105,22 +105,22 @@ seed_one="$out/seed-one"
 modes=(dcqcn symphony conweave conweave-symphony conweave-symphony-separated)
 
 # Use the validated seed-1 tree or create it with the same settings.
-python3 analysis/run_profile_f.py --build build --output "$seed_one" \
+python3 -m analysis.run_profile_f --build build --output "$seed_one" \
   --seed 1 --chunk 524288 --scenarios clean hotspot skew both \
   --treatments "${modes[@]}" --mark-provenance --pilot-detail --no-plots --workers 8
 
 for seed in {2..10}; do
-  python3 analysis/run_profile_f.py --build build --output "$run_root/seed-$seed" \
+  python3 -m analysis.run_profile_f --build build --output "$run_root/seed-$seed" \
     --seed "$seed" --chunk 524288 --scenarios clean hotspot skew both \
     --treatments "${modes[@]}" --mark-provenance --pilot-detail --compact --no-plots --workers 8 || exit 1
 done
 
-python3 analysis/run_profile_f.py --build build --output "$run_root/trace-seed-5" \
+python3 -m analysis.run_profile_f --build build --output "$run_root/trace-seed-5" \
   --seed 5 --chunk 524288 --scenarios hotspot both \
   --treatments conweave-symphony conweave-symphony-separated \
   --mark-provenance --pilot-detail --no-plots --workers 2
 
-python3 analysis/analyze_profile_f_sweep.py "$run_root" \
+python3 -m analysis.historical.profile_f.analyze_profile_f_sweep "$run_root" \
   --seed-one "$seed_one" --trace-seed-five "$run_root/trace-seed-5"
 ```
 
