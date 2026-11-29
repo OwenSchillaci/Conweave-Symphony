@@ -25,14 +25,19 @@ BASELINE_TREATMENTS = {
     "conweave-symphony": (9, 2),
     "conweave-symphony-separated": (9, 2),
 }
-TREATMENTS = {
+MATRIX_TREATMENTS = {
     **BASELINE_TREATMENTS,
     "conweave-symphony-egress": (9, 3),
     "conweave-symphony-egress-separated": (9, 3),
     "conweave-symphony-egress-alpha": (9, 3),
     "conweave-symphony-egress-alpha-separated": (9, 3),
 }
+TREATMENTS = {
+    **MATRIX_TREATMENTS,
+    "symphony-egress-alpha": (0, 3),
+}
 EGRESS_ALPHA_TREATMENTS = {
+    "symphony-egress-alpha",
     "conweave-symphony-egress-alpha", "conweave-symphony-egress-alpha-separated",
 }
 QUEUE_ONLY_NOTIFY_TREATMENTS = {

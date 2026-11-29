@@ -83,3 +83,16 @@ processing. `timeout_seconds` records the limit applied to the simulator.
 A timed-out case keeps its partial log and appears in the status file.
 `summary.csv` contains the completed cases, and a batch with incomplete
 cases exits with a nonzero status after writing both files.
+
+## ECMP control for modified Symphony
+
+Use `symphony-egress-alpha` for ECMP + DCQCN with egress-aware Symphony
+marking and same-egress alpha adaptation. It uses the same Symphony settings
+as `conweave-symphony-egress-alpha`. The ConWeave NOTIFY policy applies only
+to the treatments that use ConWeave routing.
+
+Pair `symphony-egress-alpha` with `symphony` at the same scenario, seed,
+chunk size, and rank delay. This measures the combined effect of the
+egress gate and local alpha under ECMP. Compare that change with the
+matched ConWeave contrast between `conweave-symphony-egress-alpha` and
+`conweave-symphony` to see whether the gain depends on routing.

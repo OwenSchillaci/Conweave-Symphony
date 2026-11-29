@@ -43,7 +43,8 @@ class ProfileFTests(unittest.TestCase):
                     ("conweave-symphony-egress", ("9", "3")),
                     ("conweave-symphony-egress-separated", ("9", "3")),
                     ("conweave-symphony-egress-alpha", ("9", "3")),
-                    ("conweave-symphony-egress-alpha-separated", ("9", "3"))):
+                    ("conweave-symphony-egress-alpha-separated", ("9", "3")),
+                    ("symphony-egress-alpha", ("0", "3"))):
                 text, delay = configure(args, "both", treatment, Path(tmp))
                 self.assertEqual(delay, [0, 250000] + [0] * 6)
                 cfg = dict(line.split(None, 1) for line in text.splitlines())

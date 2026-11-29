@@ -17,13 +17,13 @@ import numpy as np
 
 from analysis.common.paired_metrics import cct_improvement, median_bootstrap_interval
 from analysis.common.profile_f_metrics import read_csv, records, recoveries, write_csv
-from analysis.run_profile_f import SCENARIOS, TREATMENTS
+from analysis.run_profile_f import MATRIX_TREATMENTS, SCENARIOS
 
 
 CHUNKS = (524288, 1048576, 2097152, 4194304)
 SIZE_LABELS = ("512 KiB", "1 MiB", "2 MiB", "4 MiB")
 SEEDS = tuple(range(1, 11))
-MODES = tuple(TREATMENTS)
+MODES = tuple(MATRIX_TREATMENTS)
 LABELS = ("ECMP + DCQCN", "ECMP + Symphony", "ConWeave",
           "Original · shared", "Original · separated",
           "Egress · shared", "Egress · separated",

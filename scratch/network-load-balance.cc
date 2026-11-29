@@ -1788,12 +1788,15 @@ int main(int argc, char *argv[]) {
     }
     const bool profileFConWeaveSymphony = !profileFBackgroundFile.empty() && lb_mode == 9 &&
                                           (symphonyMode == 2 || symphonyMode == 3);
+    const bool profileFEcmpEgressAlpha = lb_mode == 0 && symphonyMode == 3 && symphonyEgressAlpha;
     if (!profileFBackgroundFile.empty() &&
         (!ringAllReduce || figure4Trace || ringDedicatedRails || symphonyTwoFlow ||
          cc_mode != 1 || enable_irn || !enable_qcn || link_down_time > 0 ||
          (lb_mode != 0 && lb_mode != 9) ||
-         (symphonyMode != 0 && symphonyMode != 2 && !profileFConWeaveSymphony))) {
-        std::cerr << "Profile F requires ECMP or ConWeave with DCQCN and optional Symphony (egress-aware mode requires ConWeave)\n";
+         (symphonyMode != 0 && symphonyMode != 2 && !profileFConWeaveSymphony &&
+          !profileFEcmpEgressAlpha))) {
+        std::cerr << "Profile F requires ECMP or ConWeave with DCQCN and optional Symphony. "
+                     "Egress-aware ECMP requires SYMPHONY_EGRESS_ALPHA 1\n";
         return 1;
     }
     if ((figure4Trace && (!ringAllReduce || enable_irn || lb_mode != 0 || cc_mode != 1 ||
