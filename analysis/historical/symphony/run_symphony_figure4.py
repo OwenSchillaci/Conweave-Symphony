@@ -15,13 +15,9 @@ from statistics import median
 import subprocess
 import time
 
-from analyze_ring import read_log
-from run_ring_suite import OUTPUT_KEYS, ROOT
-from run_symphony_paper import overlap_timeline
-
-
-def fields(line):
-    return dict(item.split("=", 1) for item in line.split()[1:])
+from analysis.historical.ring.analyze_ring import read_log
+from analysis.common.study_common import OUTPUT_KEYS, ROOT
+from analysis.historical.symphony.helpers import fields, overlap_timeline
 
 
 def contention_witness(record, operations):

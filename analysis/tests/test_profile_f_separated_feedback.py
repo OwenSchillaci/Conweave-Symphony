@@ -4,8 +4,8 @@ import os
 import unittest
 from pathlib import Path
 
-from analyze_profile_f_pilot import records, same_behavior
-from run_profile_f import SCENARIOS
+from analysis.common.profile_f_metrics import records, same_behavior
+from analysis.run_profile_f import SCENARIOS
 
 RESULTS = os.environ.get("PROFILE_F_SEPARATED_RESULTS")
 UNTRACED = os.environ.get("PROFILE_F_SEPARATED_UNTRACED")

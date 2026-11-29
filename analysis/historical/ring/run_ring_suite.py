@@ -7,11 +7,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-from analyze_ring import expected_jobs, read_log
-from plot_ring import plot_run
+from analysis.historical.ring.analyze_ring import expected_jobs, read_log
+from analysis.historical.ring.plot_ring import plot_run
+from analysis.common.study_common import OUTPUT_KEYS, ROOT
 
 
-ROOT = Path(__file__).resolve().parents[1]
 WORKLOADS = (
     "single_ring",
     "two_shared_leaves",
@@ -23,10 +23,6 @@ WORKLOADS = (
 )
 ROUTING = {"ecmp": 0, "conweave": 9}
 SYMPHONY = {"off": 0, "log": 1, "active": 2}
-OUTPUT_KEYS = {
-    "FLOW_INPUT_FILE", "FCT_OUTPUT_FILE", "CNP_OUTPUT_FILE", "PFC_OUTPUT_FILE",
-    "VOQ_MON_FILE", "VOQ_MON_DETAIL_FILE", "UPLINK_MON_FILE", "CONN_MON_FILE",
-}
 
 
 def write_config(workload, routing, symphony, gain, output, config, alpha="adaptive"):
@@ -52,7 +48,8 @@ def analyze_run(config, log, report):
         raise ValueError(f"missing simulator log {log}")
     with report.open("w") as stream:
         result = subprocess.run(
-            [sys.executable, "analysis/analyze_ring.py", str(log), "--config", str(config)],
+            [sys.executable, "-m", "analysis.historical.ring.analyze_ring",
+             str(log), "--config", str(config)],
             stdout=stream,
             stderr=subprocess.STDOUT,
         )

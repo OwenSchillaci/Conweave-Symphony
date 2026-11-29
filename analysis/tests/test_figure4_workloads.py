@@ -1,7 +1,7 @@
 import unittest
 from collections import Counter
 
-from figure4_workloads import analyze, manifest_text, rack, topology, workload
+from analysis.historical.symphony.figure4_workloads import analyze, manifest_text, rack, topology, workload
 
 
 class Figure4WorkloadTest(unittest.TestCase):

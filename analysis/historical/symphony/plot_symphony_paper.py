@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from run_symphony_paper import write_csv
+from analysis.historical.symphony.helpers import write_csv
 
 
 def read(path):

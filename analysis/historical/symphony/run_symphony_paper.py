@@ -4,7 +4,6 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import csv
 import gzip
 import os
 import random
@@ -13,8 +12,9 @@ import shlex
 import shutil
 import subprocess
 
-from analyze_ring import read_log, active_intervals
-from run_ring_suite import OUTPUT_KEYS, ROOT
+from analysis.historical.ring.analyze_ring import read_log
+from analysis.historical.symphony.helpers import overlap_timeline, write_csv
+from analysis.common.study_common import OUTPUT_KEYS, ROOT
 
 HOSTS = "0 16 32 48 64 80 96 112"
 SEEDS = (1, 2, 3)
@@ -55,32 +55,6 @@ def matrix(stage):
         for seed in SEEDS:
             for mode in ("off", "adaptive"):
                 yield "staggered", 1024, mode, 0.01, seed
-
-
-def write_csv(path, fields, rows):
-    with path.open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def overlap_timeline(operations, ranks, origin, step_count=None):
-    # Take the union within each step before counting simultaneous steps.
-    change = Counter()
-    step_ends = []
-    for step in range(2 * (ranks - 1) if step_count is None else step_count):
-        intervals = sorted(operations[step, rank] for rank in range(ranks))
-        for start, end in active_intervals(intervals):
-            change[start - origin] += 1
-            change[end - origin] -= 1
-        step_ends.append(max(end for _, end in intervals) - origin)
-    count, timeline = 0, []
-    for time, delta in sorted(change.items()):
-        count += delta
-        if not timeline or timeline[-1][1] != count:
-            timeline.append((time, count))
-    assert count == 0
-    return timeline, step_ends
 
 
 def run(args, spec):

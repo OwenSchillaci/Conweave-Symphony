@@ -7,23 +7,37 @@ import csv
 import json
 import os
 import subprocess
+import time
 from collections import Counter, defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-from analyze_ring import active_intervals
-from profile_f_compact import compact_log
-from run_ring_suite import OUTPUT_KEYS
+from analysis.common.profile_f_compact import compact_log
+from analysis.common.study_common import OUTPUT_KEYS, ROOT, active_intervals
+from analysis.common.profile_f_metrics import write_csv
 
-ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config"
 SCENARIOS = ("clean", "hotspot", "skew", "both")
-TREATMENTS = {
+BASELINE_TREATMENTS = {
     "dcqcn": (0, 0),
     "symphony": (0, 2),
     "conweave": (9, 0),
     "conweave-symphony": (9, 2),
     "conweave-symphony-separated": (9, 2),
+}
+TREATMENTS = {
+    **BASELINE_TREATMENTS,
+    "conweave-symphony-egress": (9, 3),
+    "conweave-symphony-egress-separated": (9, 3),
+    "conweave-symphony-egress-alpha": (9, 3),
+    "conweave-symphony-egress-alpha-separated": (9, 3),
+}
+EGRESS_ALPHA_TREATMENTS = {
+    "conweave-symphony-egress-alpha", "conweave-symphony-egress-alpha-separated",
+}
+QUEUE_ONLY_NOTIFY_TREATMENTS = {
+    "conweave-symphony-separated", "conweave-symphony-egress-separated",
+    "conweave-symphony-egress-alpha-separated",
 }
 STANDALONE_TREATMENTS = ("dcqcn", "symphony", "conweave")
 RING = (0, 4, 1, 5, 2, 6, 3, 7)
@@ -49,7 +63,9 @@ def configure(args, scenario, mode, folder):
         "CONWEAVE_DEFAULT_VOQ_WAITING_TIME": args.default_voq_us,
     }
     lines = ["RING_PROCESSING_DELAY_NS " + " ".join(map(str, delay))]
-    if mode == "conweave-symphony-separated":
+    if mode in EGRESS_ALPHA_TREATMENTS:
+        lines.append("SYMPHONY_EGRESS_ALPHA 1")
+    if mode in QUEUE_ONLY_NOTIFY_TREATMENTS:
         lines.append("PROFILE_F_QUEUE_ONLY_NOTIFY 1")
     if args.mark_provenance:
         lines.append("PROFILE_F_MARK_PROVENANCE 1")
@@ -291,14 +307,6 @@ def verify_pins(rows, manifest):
             raise ValueError("background byte count differs across the pinned fabric hops")
 
 
-def write_csv(path, rows):
-    with path.open("w") as stream:
-        if rows:
-            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
-            writer.writeheader()
-            writer.writerows(rows)
-
-
 def run(args, scenario, mode):
     folder = args.output / scenario / mode
     folder.mkdir()
@@ -317,7 +325,7 @@ def run(args, scenario, mode):
                 with os.fdopen(read_fd, encoding="utf-8") as source:
                     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as reader:
                         consume = reader.submit(compact_log, source, stream,
-                                                mode == "conweave-symphony-separated", BIN_NS)
+                                                mode in QUEUE_ONLY_NOTIFY_TREATMENTS, BIN_NS)
                         try:
                             subprocess.run(command, cwd=ROOT, env=env, stdout=write_fd,
                                            stderr=subprocess.STDOUT, check=True, timeout=args.timeout)
@@ -327,13 +335,41 @@ def run(args, scenario, mode):
             else:
                 subprocess.run(command, cwd=ROOT, env=env, stdout=stream,
                                stderr=subprocess.STDOUT, check=True, timeout=args.timeout)
-        except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        except subprocess.CalledProcessError as error:
             raise RuntimeError(f"see {log}") from error
     result = read_results(folder, delay, args.chunk)
     result.update(scenario=scenario, treatment=mode, seed=args.seed, chunk=args.chunk)
     (folder / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f'{scenario:7} {mode:8} {result["cct_ns"]/1e6:8.3f} ms', flush=True)
     return result
+
+
+def run_recorded(args, scenario, mode):
+    start = time.monotonic()
+    folder = args.output / scenario / mode
+    result = None
+    message = ""
+    try:
+        result = run(args, scenario, mode)
+        status = "completed"
+    except subprocess.TimeoutExpired:
+        status = "timed_out"
+        message = f"simulator exceeded {args.timeout} s wall-clock limit"
+    except Exception as error:
+        status = "failed"
+        message = str(error)
+    record = {
+        "scenario": scenario, "treatment": mode, "seed": args.seed, "chunk": args.chunk,
+        "status": status, "wall_seconds": round(time.monotonic() - start, 6),
+        "timeout_seconds": args.timeout,
+        "log": str((folder / "collective.log").relative_to(args.output)),
+        "error": message,
+    }
+    (folder / "run-status.json").write_text(json.dumps(record, indent=2) + "\n")
+    if message:
+        print(f"{scenario} {mode} {status}: {message} (see {folder / 'collective.log'})",
+              flush=True)
+    return result, record
 
 
 def plot(output, results):
@@ -464,7 +500,8 @@ def main():
     parser.add_argument("--expiry-us", type=int, default=1000)
     parser.add_argument("--default-voq-us", type=int, default=500)
     parser.add_argument("--workers", type=int, default=2)
-    parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--timeout", type=int, default=120,
+                        help="simulator wall-clock limit per run in seconds (default: 120)")
     parser.add_argument("--check", choices=("matrix", "quiet"))
     parser.add_argument("--mark-provenance", action="store_true",
                         help="trace packet ECN mark causes and ConWeave feedback")
@@ -500,12 +537,17 @@ def main():
         folder.mkdir()
         (folder / "background.txt").write_text(manifests[scenario])
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
-        jobs = [pool.submit(run, args, scenario, mode) for scenario in args.scenarios
+        jobs = [pool.submit(run_recorded, args, scenario, mode) for scenario in args.scenarios
                 for mode in args.treatments]
-        results = [job.result() for job in jobs]
+        attempts = [job.result() for job in jobs]
+    write_csv(args.output / "run-status.csv", [record for _, record in attempts])
+    results = [result for result, _ in attempts if result is not None]
     write_csv(args.output / "summary.csv", [
         {k: v for k, v in r.items() if k not in ("timeline", "paths")} for r in results
     ])
+    if len(results) != len(attempts):
+        raise SystemExit(f"{len(attempts) - len(results)} run(s) did not complete. "
+                         f"See {args.output / 'run-status.csv'}.")
     if not args.no_plots:
         plot(args.output, results)
     if args.check:

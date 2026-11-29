@@ -2,9 +2,8 @@
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from analysis.common.study_common import ROOT
 SCENARIO = ROOT / "config/symphony_figure4_scenario.txt"
 TOPOLOGY = ROOT / "config/symphony_figure4_dedicated_topology.txt"
 PROFILES = ("A", "B", "C", "D", "E")

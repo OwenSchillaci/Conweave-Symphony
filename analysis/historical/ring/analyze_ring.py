@@ -5,6 +5,8 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
+from analysis.common.study_common import active_intervals
+
 
 def read_log(path):
     transfers = defaultdict(dict)
@@ -66,17 +68,6 @@ def expected_jobs(path):
     if not enabled:
         raise ValueError(f"{path}: ring workload is disabled")
     return jobs or [(4, 1)]
-
-
-def active_intervals(intervals):
-    """Merge transfer intervals to count each nanosecond of step activity once."""
-    merged = []
-    for start, end in sorted(intervals):
-        if merged and start <= merged[-1][1]:
-            merged[-1] = merged[-1][0], max(merged[-1][1], end)
-        else:
-            merged.append((start, end))
-    return merged
 
 
 def analyze(transfers, completions, rank_counts, expected):

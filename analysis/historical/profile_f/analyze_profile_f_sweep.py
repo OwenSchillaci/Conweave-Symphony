@@ -8,13 +8,15 @@ from statistics import median, stdev
 
 import numpy as np
 
-from analyze_profile_f_pilot import analyze_case, read_csv, records, same_behavior
-from run_profile_f import BIN_NS, SCENARIOS, TREATMENTS, write_csv
-from run_ring_suite import OUTPUT_KEYS
+from analysis.historical.profile_f.analyze_profile_f_pilot import analyze_case
+from analysis.common.paired_metrics import cct_improvement, median_bootstrap_interval
+from analysis.common.profile_f_metrics import read_csv, records, same_behavior, write_csv
+from analysis.run_profile_f import BIN_NS, SCENARIOS, BASELINE_TREATMENTS
+from analysis.common.study_common import OUTPUT_KEYS
 
 SHARED = "conweave-symphony"
 SEPARATED = "conweave-symphony-separated"
-MODES = tuple(TREATMENTS)
+MODES = tuple(BASELINE_TREATMENTS)
 SEEDS = range(1, 11)
 CONTRASTS = [(v, r) for v in (SHARED, SEPARATED) for r in ("dcqcn", "symphony", "conweave")]
 CONTRASTS.append((SEPARATED, SHARED))
@@ -51,13 +53,12 @@ def paired_results(runs):
             improvements = []
             for seed in SEEDS:
                 a, b = (runs[scenario, seed, mode]["cct_ns"] for mode in (variant, baseline))
-                improvement = 100 * (1 - a / b)
+                improvement = cct_improvement(a, b)
                 improvements.append(improvement)
                 samples.append(dict(scenario=scenario, seed=seed, variant=variant, baseline=baseline,
                                     variant_cct_ms=a / 1e6, baseline_cct_ms=b / 1e6,
                                     improvement_pct=improvement))
-            distribution = np.median(np.asarray(improvements)[draws], axis=1)
-            low, high = np.percentile(distribution, [2.5, 97.5])
+            low, high = median_bootstrap_interval(improvements, draws)
             estimates.append(dict(scenario=scenario, variant=variant, baseline=baseline,
                                   **numeric_summary(improvements), median_ci95_low=float(low),
                                   median_ci95_high=float(high),

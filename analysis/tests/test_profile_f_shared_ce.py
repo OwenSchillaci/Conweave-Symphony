@@ -7,7 +7,7 @@ import unittest
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from run_profile_f import RING, STEPS
+from analysis.run_profile_f import RING, STEPS
 
 RESULTS = os.environ.get("PROFILE_F_SHARED_CE_RESULTS")
 

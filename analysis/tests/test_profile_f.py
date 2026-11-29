@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
-from run_profile_f import (CONFIG, RING, STEPS, background_text, configure,
+from analysis.run_profile_f import (CONFIG, RING, STEPS, background_text, configure,
                            step_timeline, validate_transfers, verify_pins)
 
 
@@ -39,13 +39,19 @@ class ProfileFTests(unittest.TestCase):
             for treatment, flags in (
                     ("dcqcn", ("0", "0")), ("symphony", ("0", "2")),
                     ("conweave", ("9", "0")), ("conweave-symphony", ("9", "2")),
-                    ("conweave-symphony-separated", ("9", "2"))):
+                    ("conweave-symphony-separated", ("9", "2")),
+                    ("conweave-symphony-egress", ("9", "3")),
+                    ("conweave-symphony-egress-separated", ("9", "3")),
+                    ("conweave-symphony-egress-alpha", ("9", "3")),
+                    ("conweave-symphony-egress-alpha-separated", ("9", "3"))):
                 text, delay = configure(args, "both", treatment, Path(tmp))
                 self.assertEqual(delay, [0, 250000] + [0] * 6)
                 cfg = dict(line.split(None, 1) for line in text.splitlines())
                 self.assertEqual((cfg.pop("LB_MODE"), cfg.pop("SYMPHONY_MODE")), flags)
-                expected_gate = "1" if treatment == "conweave-symphony-separated" else None
+                expected_gate = "1" if treatment.endswith("-separated") else None
                 self.assertEqual(cfg.pop("PROFILE_F_QUEUE_ONLY_NOTIFY", None), expected_gate)
+                expected_alpha = "1" if "-alpha" in treatment else None
+                self.assertEqual(cfg.pop("SYMPHONY_EGRESS_ALPHA", None), expected_alpha)
                 configs.append(cfg)
             self.assertTrue(all(cfg == configs[0] for cfg in configs))
         self.assertEqual(background_text(args, "hotspot"), background_text(args, "both"))

@@ -2,6 +2,8 @@
 
 import subprocess
 import os
+
+from analysis.common.study_common import ROOT
 import sys
 import argparse
 import matplotlib as mpl
@@ -100,7 +102,7 @@ def setup():
 
 
 def getFilePath():
-    dir_path = os.path.dirname(os.path.realpath(__file__))
+    dir_path = str(ROOT / "analysis")
     print("File directory: {}".format(dir_path))
     return dir_path
 

@@ -7,7 +7,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from run_symphony_figure4 import fields
+from analysis.historical.symphony.helpers import fields
 
 MODES = (("off", "DCQCN"), ("on", "Original Symphony"), ("egress", "Egress-aware"))
 RECORDS = {"FIGURE4_DAG_TRANSFER", "FIGURE4_EGRESS", "SYMPHONY_DEQUEUE",

@@ -7,8 +7,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
-from analyze_profile_f_pilot import read_csv, records, same_behavior
-from run_profile_f import RING, STEPS, validate_transfers, write_csv
+from analysis.common.profile_f_metrics import read_csv, records, same_behavior
+from analysis.run_profile_f import RING, STEPS, validate_transfers, write_csv
 
 REPLAYS = (
     (2, "hotspot", "conweave"),

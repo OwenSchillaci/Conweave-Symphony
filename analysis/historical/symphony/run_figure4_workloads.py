@@ -14,10 +14,10 @@ import subprocess
 import time
 from collections import Counter
 
-from figure4_workloads import (PROFILES, ROOT, SCENARIO, analyze, manifest_text,
+from analysis.historical.symphony.figure4_workloads import (PROFILES, ROOT, SCENARIO, analyze, manifest_text,
                               ring_orders, topology, workload)
-from run_ring_suite import OUTPUT_KEYS
-from run_symphony_figure4 import fields
+from analysis.common.study_common import OUTPUT_KEYS
+from analysis.historical.symphony.helpers import fields
 
 
 def scenario_text(profile, chunk, seed, mode, folder, uplink_gbps, scope_trace=False):

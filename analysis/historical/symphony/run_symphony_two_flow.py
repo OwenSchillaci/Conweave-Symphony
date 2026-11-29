@@ -10,7 +10,7 @@ import subprocess
 
 import matplotlib.pyplot as plt
 
-from run_ring_suite import OUTPUT_KEYS, ROOT
+from analysis.common.study_common import OUTPUT_KEYS, ROOT
 
 
 BIN_NS = 100_000
