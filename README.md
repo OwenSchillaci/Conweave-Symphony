@@ -16,6 +16,7 @@ In the all-in-one checkout, use `ns-3.19/`. The Docker image includes
 legacy Python 2 for Waf and Python 3 with Matplotlib for analysis.
 
 ```sh
+git rev-parse HEAD    # record the commit; the image does not copy .git
 docker build -t conweave-symphony .
 mkdir -p mix/output
 docker run --rm -it --user "$(id -u):$(id -g)" \
@@ -39,8 +40,22 @@ python3 -m analysis.run_profile_f --build build --output "$out/smoke" \
     --treatments dcqcn symphony conweave conweave-symphony conweave-symphony-separated
 ```
 
-Run `python3 -m unittest discover -s analysis/tests -v` for Python checks and
-`./test.py -s devices-point-to-point` with a test-enabled build.
+Run `python3 -m unittest discover -s analysis/tests -v` for Python checks.
+Eight trace-backed tests skip unless their saved runs are provided; see
+[trace-backed tests](docs/experiment-artifacts.md#trace-backed-tests).
+
+The Docker image is built without tests. To run the C++ suite, start a
+container without `--user`, since `/simulator` belongs to root, and rebuild
+with tests enabled. `-fpermissive` lets ns-3's own
+`src/core/test/command-line-test-suite.cc` compile with the image's g++ 9.
+
+```sh
+docker run --rm -it -v "$PWD/mix/output:/simulator/mix/output" conweave-symphony bash
+CXXFLAGS_EXTRA="-fpermissive" ./waf configure --build-profile=optimized \
+    --disable-python --enable-tests
+./waf build
+python test.py -s devices-point-to-point
+```
 
 ## Plot the current sweep
 
