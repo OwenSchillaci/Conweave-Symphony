@@ -223,6 +223,29 @@ private:
     original->SymphonyMark (earlier, false, 4);
     NS_TEST_ASSERT_MSG_EQ (original->SymphonyMark (MakeSymphonyPacket (7, 1, 10), false, 5),
                            true, "original marking does not require same-egress work");
+
+    auto adaptive = CreateObject<SwitchNode> ();
+    adaptive->ConfigureSymphony (3, 1000, 4, 1.0, true, 0);
+    adaptive->SetSymphonyEgressAlpha ();
+    adaptive->StartSymphonyCollective (7);
+    adaptive->StartSymphonyCollective (8);
+    adaptive->SymphonyMark (earlier, false, 4);
+    adaptive->NotifySymphonyQueue (4, 3, earlier, true);
+    adaptive->NotifySymphonyQueue (5, 3, other, true);
+    auto unselected = MakeSymphonyPacket (7, 1, 0);
+    NS_TEST_ASSERT_MSG_EQ (adaptive->SymphonyMark (unselected, false, 4),
+                           false, "zero probability does not emit a mark");
+    auto selected = MakeSymphonyPacket (7, 1, 10);
+    adaptive->SymphonyMark (selected, true, 5);
+    adaptive->SymphonyMark (selected, false, 6);
+    adaptive->NotifySymphonyQueue (4, 3, earlier, false);
+    adaptive->SymphonyMark (selected, false, 4);
+    const auto &localProgress = adaptive->m_symphonyProgress.at (7);
+    NS_TEST_ASSERT_MSG_EQ (localProgress.total, 5, "all observed collective packets count");
+    NS_TEST_ASSERT_MSG_EQ (localProgress.outpacing, 1,
+                           "only the unselected packet with same-egress competition counts");
+    NS_TEST_ASSERT_MSG_EQ (localProgress.stepMin, 0, "local adaptation keeps step progress");
+    NS_TEST_ASSERT_MSG_EQ (localProgress.psnRec, 10, "local adaptation keeps reference PSN");
     Simulator::Destroy ();
   }
 };

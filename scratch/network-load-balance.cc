@@ -287,6 +287,7 @@ uint32_t symphonyMode = 0;
 uint32_t symphonyWarmup = 4;
 double symphonyGain = 0.01;
 bool symphonyAdaptiveAlpha = true;
+bool symphonyEgressAlpha = false;
 uint32_t symphonyMinSamples = 32;
 std::vector<Ptr<SwitchNode>> symphonySwitches;
 uint32_t ringChunkBytes = 65536;
@@ -1476,6 +1477,11 @@ int main(int argc, char *argv[]) {
                     std::cerr << "SYMPHONY_ADAPTIVE_ALPHA requires 0 or 1\n";
                     return 1;
                 }
+            } else if (key == "SYMPHONY_EGRESS_ALPHA") {
+                if (!(conf >> symphonyEgressAlpha)) {
+                    std::cerr << "SYMPHONY_EGRESS_ALPHA requires 0 or 1\n";
+                    return 1;
+                }
             } else if (key == "SYMPHONY_MIN_SAMPLE_PACKETS") {
                 int64_t packets;
                 if (!(conf >> packets) || packets < 0 || packets > UINT32_MAX) {
@@ -1780,11 +1786,14 @@ int main(int argc, char *argv[]) {
         std::cerr << "Profile F marking and pilot detail traces require Profile F\n";
         return 1;
     }
+    const bool profileFConWeaveSymphony = !profileFBackgroundFile.empty() && lb_mode == 9 &&
+                                          (symphonyMode == 2 || symphonyMode == 3);
     if (!profileFBackgroundFile.empty() &&
         (!ringAllReduce || figure4Trace || ringDedicatedRails || symphonyTwoFlow ||
          cc_mode != 1 || enable_irn || !enable_qcn || link_down_time > 0 ||
-         (lb_mode != 0 && lb_mode != 9) || (symphonyMode != 0 && symphonyMode != 2))) {
-        std::cerr << "Profile F requires ECMP or ConWeave with DCQCN and optional original Symphony\n";
+         (lb_mode != 0 && lb_mode != 9) ||
+         (symphonyMode != 0 && symphonyMode != 2 && !profileFConWeaveSymphony))) {
+        std::cerr << "Profile F requires ECMP or ConWeave with DCQCN and optional Symphony (egress-aware mode requires ConWeave)\n";
         return 1;
     }
     if ((figure4Trace && (!ringAllReduce || enable_irn || lb_mode != 0 || cc_mode != 1 ||
@@ -1806,17 +1815,19 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     // Profile F permits ConWeave to consume the same CE bit as the receiver.
-    const bool profileFSharedCe = !profileFBackgroundFile.empty() && lb_mode == 9 &&
-                                  symphonyMode == 2;
-    if (profileFQueueOnlyNotify && !profileFSharedCe) {
-        std::cerr << "PROFILE_F_QUEUE_ONLY_NOTIFY requires Profile F with ConWeave and original Symphony\n";
+    if (symphonyEgressAlpha && (symphonyMode != 3 || !symphonyAdaptiveAlpha)) {
+        std::cerr << "SYMPHONY_EGRESS_ALPHA requires adaptive egress-aware Symphony\n";
+        return 1;
+    }
+    if (profileFQueueOnlyNotify && !profileFConWeaveSymphony) {
+        std::cerr << "PROFILE_F_QUEUE_ONLY_NOTIFY requires Profile F with ConWeave and Symphony\n";
         return 1;
     }
     if (symphonyMode != 0 || symphonyTwoFlow) {
-        if ((!ringAllReduce && !symphonyTwoFlow) || (lb_mode != 0 && !profileFSharedCe) ||
+        if ((!ringAllReduce && !symphonyTwoFlow) || (lb_mode != 0 && !profileFConWeaveSymphony) ||
             cc_mode != 1 || !enable_qcn || l2_ack_interval == 0 || packet_payload_size == 0) {
             std::cerr << "Symphony requires a ring or two-flow scenario with DCQCN, QCN, ACKs, "
-                         "positive payload size, and ECMP or Profile F shared CE\n";
+                         "positive payload size, and ECMP or Profile F with ConWeave\n";
             return 1;
         }
         std::cout << "SYMPHONY_CONFIG mode=" << symphonyMode << " gain=" << symphonyGain
@@ -1898,6 +1909,7 @@ int main(int argc, char *argv[]) {
             if (symphonyMode != 0) {
                 sw->ConfigureSymphony(symphonyMode, packet_payload_size, symphonyWarmup, symphonyGain,
                                       symphonyAdaptiveAlpha, symphonyMinSamples);
+                if (symphonyEgressAlpha) sw->SetSymphonyEgressAlpha();
                 symphonySwitches.push_back(sw);
             }
         }

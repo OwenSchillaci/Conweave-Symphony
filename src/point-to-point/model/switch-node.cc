@@ -370,7 +370,7 @@ void SwitchNode::ConfigureSymphony(uint32_t mode, uint32_t payload, uint32_t war
     m_symphonyPayload = payload;
     m_symphonyWarmup = warmup;
     m_symphonyGain = gain;
-    m_symphonyAdaptiveAlpha = adaptiveAlpha;
+    m_symphonyAlphaAdaptation = adaptiveAlpha ? AlphaAdaptation::SwitchWide : AlphaAdaptation::Fixed;
     m_symphonyMinSamples = minSamples;
     m_symphonyRandom = CreateObject<UniformRandomVariable>();
     m_symphonyRandom->SetStream(100000 + GetId());
@@ -471,7 +471,7 @@ bool SwitchNode::SymphonyMark(Ptr<Packet> p, bool queueMark, uint32_t egress) {
         progress.total = 0;
         progress.outpacing = 0;
     }
-    const bool adapt = live && m_symphonyAdaptiveAlpha;
+    const bool adapt = live && m_symphonyAlphaAdaptation != AlphaAdaptation::Fixed;
     if (progress.window != window) {
         if (adapt && progress.window >= 0) {
             const uint64_t alphaBefore = progress.alpha;
@@ -501,7 +501,13 @@ bool SwitchNode::SymphonyMark(Ptr<Packet> p, bool queueMark, uint32_t egress) {
     const uint32_t previousStep = progress.stepMin;
     if (adapt) {
         ++progress.total;
-        progress.outpacing += step > previousStep;
+        // Include every observed collective packet in total. Test local competition
+        // before progress updates or the marking draw, including unselected packets.
+        if (step > previousStep &&
+            (m_symphonyAlphaAdaptation != AlphaAdaptation::SameEgress ||
+             CountEarlierQueued(egress, collective, step) > 0)) {
+            ++progress.outpacing;
+        }
     }
     if (last) {
         progress.stepMin = step + 1;
@@ -546,7 +552,7 @@ bool SwitchNode::SymphonyMark(Ptr<Packet> p, bool queueMark, uint32_t egress) {
                   << " psn_rec=" << progress.psnRec << " outpacing=" << outpacing
                   << " alpha=" << progress.alpha << " eligible=" << eligible << " probability=" << probability
                   << " draw=" << draw << " selected=" << selected;
-        if (m_symphonyScopeTrace) {
+        if (m_symphonyScopeTrace || m_symphonyMode == 3) {
             std::cout << " egress=" << egress << " earlier_queued=" << earlierQueued
                       << " gate=" << gate;
         }

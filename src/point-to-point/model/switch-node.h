@@ -46,7 +46,8 @@ class SwitchNode : public Node {
     uint32_t m_symphonyPayload = 0;
     uint32_t m_symphonyWarmup = 0;
     double m_symphonyGain = 0;
-    bool m_symphonyAdaptiveAlpha = true;
+    enum class AlphaAdaptation : uint8_t { Fixed, SwitchWide, SameEgress };
+    AlphaAdaptation m_symphonyAlphaAdaptation = AlphaAdaptation::SwitchWide;
     uint32_t m_symphonyMinSamples = 32;
     Ptr<UniformRandomVariable> m_symphonyRandom;
     std::unordered_map<uint32_t, SymphonyProgress> m_symphonyProgress;
@@ -106,6 +107,7 @@ class SwitchNode : public Node {
     void SwitchNotifyDequeue(uint32_t ifIndex, uint32_t qIndex, Ptr<Packet> p);
     void ConfigureSymphony(uint32_t mode, uint32_t payload, uint32_t warmup, double gain,
                            bool adaptiveAlpha = true, uint32_t minSamples = 32);
+    void SetSymphonyEgressAlpha() { m_symphonyAlphaAdaptation = AlphaAdaptation::SameEgress; }
     static void SetFigure4MarkObserver(Callback<void, uint32_t, uint32_t, bool, bool> observer);
     void SetSymphonyScopeTrace(bool enabled) { m_symphonyScopeTrace = enabled; }
     void NotifySymphonyQueue(uint32_t port, uint32_t queue, Ptr<const Packet> p, bool enqueue);
