@@ -1,6 +1,7 @@
 # Experiment reference
 
 ## Profile F validation
+- [Profile F experiment inventory](profile-f-experiment-inventory.md) lists completed sweeps, reusable controls, and the crossed comparison.
 
 - [Standalone checks](ring-validation.md) — quiet ConWeave, an ECMP ring, and Symphony's two-flow check.
 - [Profile F validation and packet tracing](profile-f-validation.md) — standalone seed-1 results, shared-CE smoke tests, and a complete mark-to-reroute example.
