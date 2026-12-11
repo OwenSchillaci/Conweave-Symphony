@@ -20,7 +20,7 @@ for runner in "$build"/utils/ns3.19-test-runner-*; do
         exit
     fi
 done
-message="C++ suite unavailable. Build a test-enabled image as shown in docs/reproduction.md."
+message="C++ suite unavailable. Rebuild with --build-arg ENABLE_TESTS=1 as described in README.md."
 if [[ ${2:-} == --require-cpp ]]; then fail "$message See $out/python-tests.log."; fi
 printf '%s\n' "$message"
 printf 'Python test log saved to %s/python-tests.log.\n' "$out"
