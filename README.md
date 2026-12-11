@@ -56,9 +56,7 @@ from the original runs.
 
 Each script prints its output directory and requires a new destination.
 The [reproduction guide](docs/reproduction.md) gives the workload settings,
-diagnostic replay commands, and figure filenames. The
-[implementation guide](docs/implementation.md) maps the simulator source and
-describes the model's limitations.
+diagnostic replay commands, and figure filenames.
 
 ## 5. Run the tests
 
@@ -66,9 +64,8 @@ describes the model's limitations.
 ./scripts/run_tests.sh
 ```
 
-The script runs Python checks and runs the C++ suite when the image was
-built with tests enabled. The [validation guide](docs/reproduction.md#tests)
-explains how to enable C++ tests and supply the optional trace fixtures.
+The script runs Python checks and runs the C++ suite when the image is
+built with `--build-arg ENABLE_TESTS=1`. [Optional trace fixture setup](https://github.com/OwenSchillaci/Conweave-Symphony/blob/c1890fcbd74b21224988d4d86f0a79cefa82f795/docs/reproduction.md#tests)
 
 ## References and credits
 
