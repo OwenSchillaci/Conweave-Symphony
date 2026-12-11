@@ -41,7 +41,7 @@ This runs five small Profile F cases. Expect five completed rows in
 Start here if you want to inspect the results. This reads the saved datasets
 and writes the report figures and tables to `mix/output/submission-figures/`
 without running simulations. On your host, open
-`submission-output/submission-figures/`. [Datasets and metrics](results/README.md)
+`submission-output/submission-figures/`. [Datasets](results/README.md)
 
 ## 4. Rerun the experiments
 
@@ -65,7 +65,7 @@ diagnostic replay commands, and figure filenames.
 ```
 
 The script runs Python checks and runs the C++ suite when the image is
-built with `--build-arg ENABLE_TESTS=1`. [Optional trace fixture setup](https://github.com/OwenSchillaci/Conweave-Symphony/blob/c1890fcbd74b21224988d4d86f0a79cefa82f795/docs/reproduction.md#tests)
+built with `--build-arg ENABLE_TESTS=1`. 
 
 ## References and credits
 
