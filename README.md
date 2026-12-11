@@ -65,7 +65,8 @@ diagnostic replay commands, and figure filenames.
 ```
 
 The script runs Python checks and runs the C++ suite when the image is
-built with `--build-arg ENABLE_TESTS=1`. 
+built with `--build-arg ENABLE_TESTS=1`. Eight Python checks skip by default
+and run when their fixture environment variables point to archived packet traces.
 
 ## References and credits
 
