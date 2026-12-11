@@ -19,12 +19,6 @@ and egress-aware Symphony both use switch-wide adaptive alpha and gain 0.01.
 | `./scripts/reproduce_egress.sh figure4` | Egress-gated Symphony, `mix/output/egress-figure4/` | 44 minutes |
 | `./scripts/reproduce_egress.sh figure4-locality` | Original Symphony prefix with tracing, `mix/output/egress-figure4-locality/` | 956 seconds of archived simulator CPU time |
 
-The locality replay deliberately stops at simulation time 1,611 ms. It
-analyzes the 70 ms window from 1,530 to 1,600 ms **after collective launch**.
-The script checks uplink, QP and CNP monitor hashes and the analyzer checks
-the completed transfers against the canonical ledger. The egress run and
-locality replay use the saved Figure 4 scenarios as references.
-
 For individual simulator options, use
 `python3 -m analysis.historical.symphony.run_symphony_figure4 --help`.
 Use `--dedicated-rails --seeds 1 --chunk 8000000 --dcqcn-alpha-interval-us 1`
