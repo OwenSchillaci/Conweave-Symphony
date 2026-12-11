@@ -1,0 +1,5 @@
+scenario,label,chunk_bytes,seed,treatment,alpha_interval_us,total_marks,earlier_queued,no_earlier_queued,earlier_queued_pct,no_earlier_queued_pct
+clean,Clean,4194304,1,conweave-symphony,1,5086,728,4358,14.313802595359812,85.68619740464018
+hotspot,Hotspot,4194304,1,conweave-symphony,1,5527,695,4832,12.574633616790303,87.42536638320969
+skew,Rank skew,4194304,1,conweave-symphony,1,6244,916,5328,14.67008327994875,85.32991672005124
+both,Both,4194304,1,conweave-symphony,1,5439,832,4607,15.296929582643868,84.70307041735613

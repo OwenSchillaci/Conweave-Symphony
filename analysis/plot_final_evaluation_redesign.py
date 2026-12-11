@@ -388,9 +388,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data",type=Path,default=Path("results/final-evaluation"))
     parser.add_argument("--output",type=Path)
+    parser.add_argument("--ordering-only", action="store_true",
+                        help="render just the historical receiver ordering validation")
     args=parser.parse_args()
     root=args.data
     out=args.output or root/"figures-redesigned"
+    if args.ordering_only:
+        out.mkdir(parents=True, exist_ok=True)
+        with plt.rc_context(STYLE):
+            fig = reused(original.ordering,
+                         "Early VOQ expiry · historical 55 µs validation", root)
+            for ext in ("pdf", "png"):
+                fig.savefig(out / f"receiver-ordering.{ext}", dpi=240)
+            plt.close(fig)
+        return
     cct={(int(r["chunk_bytes"]),r["scenario"],int(r["seed"]),r["treatment"]):float(r["cct_ms"])
          for r in table(root,"main-evaluation","per-seed-cct")}
     if len(cct)!=1600:

@@ -115,12 +115,12 @@ def collect_matrix(root, workers):
         return [task.result() for task in tasks]
 
 
-def paired(data):
+def paired(data, contrasts=CONTRASTS):
     draws = np.random.default_rng(20261128).integers(0, len(SEEDS), size=(10000, len(SEEDS)))
     samples, summaries = [], []
     for chunk in CHUNKS:
         for scenario in SCENARIOS:
-            for mode, baseline in CONTRASTS:
+            for mode, baseline in contrasts:
                 rows = [(data[chunk, scenario, seed, mode], data[chunk, scenario, seed, baseline])
                         for seed in SEEDS]
                 improvements = np.array([cct_improvement(a["cct_ms"], b["cct_ms"]) for a, b in rows])

@@ -1,0 +1,6 @@
+{
+  "reference": "/root/ns-3.19/results/symphony-figure4-alpha1us-20261203-154114/dedicated-rails/bytes-8000000/seed-1",
+  "build": "/root/ns-3.19/build/scratch/network-load-balance",
+  "executable_sha256": "082bf09d57ab770c1243643cf258a133dcb990d1bad74e8b0d9c3fb7fa0203f9",
+  "treatment": "egress-gated Symphony, switch-wide alpha"
+}

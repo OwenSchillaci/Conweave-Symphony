@@ -1,0 +1,18 @@
+ M analysis/run_profile_f.py
+?? analysis/analyze_dcqcn_alpha_sensitivity.py
+?? analysis/analyze_dcqcn_feedback.py
+?? analysis/analyze_ring_outstanding.py
+?? analysis/analyze_symphony_contention.py
+?? analysis/rerun_profile_f_1us.sh
+?? analysis/run_dcqcn_alpha_sensitivity.py
+?? docs/dcqcn-alpha-sensitivity.md
+?? docs/dcqcn-symphony-feedback-audit.md
+?? docs/ring-outstanding-audit.md
+?? docs/symphony-contention-audit.md
+?? results/dcqcn-alpha-sensitivity/
+?? results/dcqcn-feedback/
+?? results/final-evaluation/raw/
+?? results/profile-f-alpha1us-20261202-141621/
+?? results/profile-f-alpha1us-20261202-201553/
+?? results/ring-outstanding/
+?? results/symphony-contention/

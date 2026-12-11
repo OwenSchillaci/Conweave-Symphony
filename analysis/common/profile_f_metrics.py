@@ -1,6 +1,7 @@
 """CSV, trace and sender recovery helpers shared by Profile F analyses."""
 
 import csv
+import gzip
 from collections import defaultdict
 
 
@@ -19,7 +20,8 @@ def read_csv(path):
 
 
 def records(path, prefixes):
-    with path.open() as stream:
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rt") as stream:
         for line in stream:
             name, _, rest = line.partition(" ")
             if name in prefixes:

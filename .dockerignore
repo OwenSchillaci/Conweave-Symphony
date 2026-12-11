@@ -5,8 +5,10 @@ build
 **/__pycache__
 **/*.pyc
 analysis/figures
+results
 mix/.history
 mix/output
+submission-output
 mix/*_flow.txt
 config/*_flow.txt
 *.tr

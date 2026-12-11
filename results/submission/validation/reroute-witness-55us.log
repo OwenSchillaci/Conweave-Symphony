@@ -1,0 +1,7 @@
+ECN_PROV_MARK time_ns=27861033 switch=12 port=8 data_uid=195947 local=2 causes=2
+CW_PROV_NOTIFY time_ns=27864709 switch=13 path=520 data_uid=195947 notify_uid=196425 causes=2
+CW_PROV_EXCLUDE time_ns=27867934 switch=12 path=520 notify_uid=196425 until_ns=27947934
+CW_PROV_CANDIDATES time_ns=27884230 switch=12 decision_uid=196611 first=520 first_usable=0 first_notify_uid=196425 second=519 second_usable=1 second_notify_uid=none selected=519 found=1
+CW_PROV_PATH time_ns=27884230 switch=12 decision_uid=196611 flow_id=12 epoch=3 phase=1 old=520 new=519 this_packet_path=520 new_port=7 initial=0 timeout=1 changed=1
+CW_PROV_TX time_ns=27909225 switch=12 flow_id=12 epoch=3 phase=1 port=7 path=519 data_uid=196681
+PROFILE_F_VOQ time_ns=27925314 residence_ns=12413 flow_key=2818127466834427908 uid=196681

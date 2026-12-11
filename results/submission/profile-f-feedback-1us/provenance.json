@@ -1,0 +1,22 @@
+{
+  "dcqcn_alpha_interval_us": 1,
+  "chunk_bytes": 524288,
+  "seed": 1,
+  "source_tree_head_at_replay": "cec722ac9cf0e63896316fd0f570ae434ab35115",
+  "binary_source_revision": "unknown",
+  "build_sha256": {
+    "scratch/network-load-balance": "082bf09d57ab770c1243643cf258a133dcb990d1bad74e8b0d9c3fb7fa0203f9",
+    "libns3.19-point-to-point-optimized.so": "716acdf80a102ea2e45f39d00a3a54cfeeaae775e15f42f6d3d6ef51d0c2f770"
+  },
+  "matrix_match_fields": [
+    "cct_ns",
+    "queue_marks",
+    "symphony_marks",
+    "both_marks",
+    "notify",
+    "exclusions",
+    "forwarded_reroutes",
+    "voq_packets"
+  ],
+  "matched_cases": 8
+}
