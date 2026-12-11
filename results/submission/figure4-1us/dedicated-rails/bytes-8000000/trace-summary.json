@@ -1,0 +1,45 @@
+{
+  "record_counts": {
+    "SYMPHONY_CONFIG": 1,
+    "RING_TRANSFER": 2438,
+    "SYMPHONY_CNP": 129734,
+    "SYMPHONY_FEEDBACK": 129728,
+    "SYMPHONY_DEQUEUE": 86075,
+    "SYMPHONY_RATE": 109340,
+    "SYMPHONY_RECOVERY": 7608,
+    "FIGURE4_EGRESS": 101001,
+    "FIGURE4_FLOW_SAMPLE": 9033
+  },
+  "mark_scope": {
+    "all hops": {
+      "decisions": 86075,
+      "no_earlier": 79408,
+      "dual_at_hop": 1131
+    },
+    "source uplink": {
+      "decisions": 35182,
+      "no_earlier": 29689,
+      "dual_at_hop": 1094
+    },
+    "ToR downlink": {
+      "decisions": 38758,
+      "no_earlier": 38758,
+      "dual_at_hop": 0
+    },
+    "spine": {
+      "decisions": 12135,
+      "no_earlier": 10961,
+      "dual_at_hop": 37
+    }
+  },
+  "unique_symphony_marked_packets": 62248,
+  "cnp_joins": {
+    "feedback_uid_matched": 129723,
+    "traced_symphony": 62244,
+    "all_no_earlier": 55817,
+    "traced_dual": 1131
+  },
+  "cuts_with_candidate_feedback": 109334,
+  "cuts_with_traced_symphony": 42093,
+  "cuts_all_traced_no_earlier": 37342
+}

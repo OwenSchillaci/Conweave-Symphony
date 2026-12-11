@@ -6,6 +6,7 @@ build/*
 
 analyze/raw_basic/*
 mix/output/*
+/submission-output/
 mix/*_flow.txt
 config/*_flow.txt
 /analysis/figures/*

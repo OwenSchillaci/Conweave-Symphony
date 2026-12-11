@@ -1,111 +1,79 @@
-# ConWeave and Symphony experiments in ns-3.19
+# Separating Synchronization and Congestion Feedback in Datacenter Networks
 
-Profile F evaluates ConWeave and Symphony together on an eight-rank ring
-with a controllable network hotspot and rank processing delay.
+This CSE 589 project extends the ConWeave ns-3.19 simulator to study how
+ConWeave routing and Symphony synchronization interact during ring AllReduce.
+It includes separated routing feedback, egress-aware Symphony marking, and
+local alpha adaptation. The final experiments use a **1 µs DCQCN alpha-update
+interval**.
 
-- [Workload and treatments](docs/profile-f.md)
-- [Ten-seed findings and reproduction commands](docs/profile-f-seeds-1-10.md)
-- [Committed results and comparison figure](results/profile-f/README.md)
-- [Validation and historical references](docs/experiment-reference.md)
-- [Analysis commands and directory guide](analysis/README.md)
-- [Verified technical bundle: commits, commands, results and open concerns](docs/technical-bundle.md)
+## 1. Clone and start Docker
 
-## Build the simulator
-
-Run from the simulator repository root, which contains `waf` and `config/`.
-In the all-in-one checkout, use `ns-3.19/`. The Docker image includes
-legacy Python 2 for Waf and Python 3 with Matplotlib for analysis.
-
-```sh
-git rev-parse HEAD    # record the commit; the image does not copy .git
+```bash
+git clone https://github.com/OwenSchillaci/Conweave-Symphony.git
+cd Conweave-Symphony
 docker build -t conweave-symphony .
-mkdir -p mix/output
+mkdir -p submission-output
 docker run --rm -it --user "$(id -u):$(id -g)" \
-    -v "$PWD/mix/output:/simulator/mix/output" conweave-symphony bash
+  -v "$PWD/submission-output:/simulator/mix/output" \
+  -v "$PWD/results:/simulator/results:ro" \
+  conweave-symphony
 ```
 
-For a native build with the [same dependencies](Dockerfile), run
-`./waf configure --build-profile=optimized --disable-python` and `./waf build`.
-Add `--enable-tests` when configuring for C++ tests.
+Run the remaining commands inside the container. The scripts write to
+`mix/output/` in the container and the files appear in
+`submission-output/` on your host.
 
-## Run Profile F
+## 2. Try a smoke test
 
-This smoke test uses 16 KiB chunks in the clean scenario. Each treatment
-should complete 112 transfers. New results appear in `"$out/smoke"`.
-
-```sh
-mkdir -p mix/output
-out=$(mktemp -d "$PWD/mix/output/profile-f-check-XXXXXX")
-python3 -m analysis.run_profile_f --build build --output "$out/smoke" \
-    --seed 1 --chunk 16384 --scenarios clean \
-    --treatments dcqcn symphony conweave conweave-symphony conweave-symphony-separated
+```bash
+./scripts/smoke_test.sh
 ```
 
-Run `python3 -m unittest discover -s analysis/tests -v` for Python checks.
-Eight trace-backed tests skip unless their saved runs are provided; see
-[trace-backed tests](docs/experiment-artifacts.md#trace-backed-tests).
+This runs five small Profile F cases. Expect five completed rows in
+`mix/output/smoke-test/run-status.csv`.
 
-The Docker image is built without tests. To run the C++ suite, start a
-container without `--user`, since `/simulator` belongs to root, and rebuild
-with tests enabled. `-fpermissive` lets ns-3's own
-`src/core/test/command-line-test-suite.cc` compile with the image's g++ 9.
+## 3. Regenerate the figures from saved data
 
-```sh
-docker run --rm -it -v "$PWD/mix/output:/simulator/mix/output" conweave-symphony bash
-CXXFLAGS_EXTRA="-fpermissive" ./waf configure --build-profile=optimized \
-    --disable-python --enable-tests
-./waf build
-python test.py -s devices-point-to-point
+```bash
+./scripts/generate_figures.sh
 ```
 
-## Plot the current sweep
+Start here if you want to inspect the results. This reads the saved datasets
+and writes the report figures and tables to `mix/output/submission-figures/`
+without running simulations. On your host, open
+`submission-output/submission-figures/`. [Datasets](results/README.md)
 
-Pass the root of the completed nine-treatment sweep and a directory for
-the figures. The command reads the saved runs and produces CCT, paired
-comparisons, mechanism, and runtime plots.
+## 4. Rerun the experiments
 
-```sh
-python3 -m analysis.plot_profile_f_matrix SWEEP_ROOT FIGURE_DIR
+These commands run new simulations. Timings are approximate measurements
+from the original runs.
+
+| Command | Experiment | Time |
+| --- | --- | --- |
+| `./scripts/reproduce_figure4.sh` | Dedicated-rail Figure 4, DCQCN and adaptive Symphony | 80 minutes |
+| `./scripts/reproduce_egress.sh` | Egress-gated Figure 4 | 44 minutes |
+| `./scripts/reproduce_profile_f.sh` | Full 1,600-run Profile F evaluation | 3 hours, about 13 GiB |
+
+Each script prints its output directory and requires a new destination.
+The [reproduction guide](docs/reproduction.md) gives the workload settings,
+diagnostic replay commands, and figure filenames.
+
+## 5. Run the tests
+
+```bash
+./scripts/run_tests.sh
 ```
 
-Historical commands run the corresponding modules under
-`analysis/historical/` from the simulator repository root.
-[Historical reproduction](docs/experiment-reference.md#historical-reproduction)
+The script runs Python checks and runs the C++ suite when the image is
+built with `--build-arg ENABLE_TESTS=1`. 
 
-## Citation
-If you find this repository useful in your research, please consider citing:
-```
-@inproceedings{song2023conweave,
-  title={Network Load Balancing with In-network Reordering Support for RDMA},
-  author={Song, Cha Hwan and Khooi, Xin Zhe and Joshi, Raj and Choi, Inho and Li, Jialin and Chan, Mun Choon},
-  booktitle={Proceedings of SIGCOMM},
-  year={2023}
-}
-```
+## References and credits
 
-## Credit
-This code repository is based on [https://github.com/alibaba-edu/High-Precision-Congestion-Control](https://github.com/alibaba-edu/High-Precision-Congestion-Control) for Mellanox Connect-X based RDMA-enabled NIC implementation, and [https://github.com/kaist-ina/ns3-tlt-rdma-public.git](https://github.com/kaist-ina/ns3-tlt-rdma-public.git) for Broadcom switch's shared buffer model and IRN implementation.
+- Song et al., *Network Load Balancing with In-network Reordering Support for
+  RDMA*, SIGCOMM 2023. [Paper](https://doi.org/10.1145/3603269.3604849) · [ConWeave simulator](https://github.com/conweave-project/conweave-ns3)
+- Jin et al., *Symphony: Taming Step Misalignments in the Network for Ring-based
+  Collective Operations*. [Paper](https://arxiv.org/abs/2604.16880v1)
+- The base simulator credits the HPCC RDMA NIC model and the KAIST shared-buffer
+  and IRN implementations. [HPCC](https://github.com/alibaba-edu/High-Precision-Congestion-Control) · [KAIST RDMA simulator](https://github.com/kaist-ina/ns3-tlt-rdma-public)
 
-```
-MIT License
-
-Copyright (c) 2023 National University of Singapore
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+[Simulator license](LICENSE) · [Authors](AUTHORS) · [Original ConWeave notice](docs/conweave-license.txt)

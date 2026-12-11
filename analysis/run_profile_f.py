@@ -68,6 +68,9 @@ def configure(args, scenario, mode, folder):
         "CONWEAVE_DEFAULT_VOQ_WAITING_TIME": args.default_voq_us,
     }
     lines = ["RING_PROCESSING_DELAY_NS " + " ".join(map(str, delay))]
+    alpha_us = getattr(args, "dcqcn_alpha_interval_us", None)
+    if alpha_us is not None:
+        options["ALPHA_RESUME_INTERVAL"] = alpha_us
     if mode in EGRESS_ALPHA_TREATMENTS:
         lines.append("SYMPHONY_EGRESS_ALPHA 1")
     if mode in QUEUE_ONLY_NOTIFY_TREATMENTS:
@@ -83,6 +86,8 @@ def configure(args, scenario, mode, folder):
         if key in OUTPUT_KEYS:
             value = folder / Path(value).name
         lines.append(f"{key} {options.get(key, value)}")
+    if alpha_us is not None and not any(line.startswith("ALPHA_RESUME_INTERVAL ") for line in lines):
+        lines.append(f"ALPHA_RESUME_INTERVAL {alpha_us}")
     return "\n".join(lines) + "\n", delay
 
 
@@ -496,6 +501,8 @@ def main():
     parser.add_argument("--chunk", type=int, default=512 * 1024)
     parser.add_argument("--skew-rank", type=int, default=1, choices=range(len(RING)))
     parser.add_argument("--skew-ns", type=int, default=250_000)
+    parser.add_argument("--dcqcn-alpha-interval-us", type=int,
+                        help="override the RNIC DCQCN alpha-update period in microseconds")
     parser.add_argument("--hotspot-manifest", type=Path, default=CONFIG / "profile_f_hotspot.txt")
     parser.add_argument("--background-bytes", type=int)
     parser.add_argument("--background-start-ns", type=int)
@@ -517,6 +524,8 @@ def main():
     parser.add_argument("--no-plots", action="store_true",
                         help="skip per-seed plots when collecting a sweep")
     args = parser.parse_args()
+    if args.dcqcn_alpha_interval_us is not None and args.dcqcn_alpha_interval_us <= 0:
+        parser.error("--dcqcn-alpha-interval-us must be positive")
     if args.compact and not (args.mark_provenance and args.pilot_detail):
         parser.error("--compact requires --mark-provenance and --pilot-detail")
     args.build, args.output = args.build.resolve(), args.output.resolve()

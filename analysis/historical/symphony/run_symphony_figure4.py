@@ -136,8 +136,12 @@ def run(args, seed, mode):
     if args.dedicated_rails:
         options["TOPOLOGY_FILE"] = "config/symphony_figure4_dedicated_topology.txt"
     lines = ["RING_DEDICATED_RAILS 1"] if args.dedicated_rails else []
+    if args.dcqcn_alpha_interval_us is not None:
+        lines.append(f"ALPHA_RESUME_INTERVAL {args.dcqcn_alpha_interval_us}")
     for line in (ROOT / "config/symphony_figure4_scenario.txt").read_text().splitlines():
         key, _, value = line.partition(" ")
+        if key == "ALPHA_RESUME_INTERVAL" and args.dcqcn_alpha_interval_us is not None:
+            continue
         if key in options:
             line = f"{key} {options[key]}"
         elif key in OUTPUT_KEYS:
@@ -191,7 +195,7 @@ def run(args, seed, mode):
     return result
 
 
-def plot(output, chunk, dedicated_rails=False):
+def plot(output, chunk, dedicated_rails=False, primary_only=False):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -204,6 +208,11 @@ def plot(output, chunk, dedicated_rails=False):
         for mode in ("on", "late"):
             if (1, mode) in runs and runs[1, "off"]["routes"] != runs[1, mode]["routes"]:
                 raise ValueError(f"Seed 1 routes differ between off and {mode}")
+    if primary_only:
+        if (1, "off") not in runs or (1, "on") not in runs:
+            raise ValueError("Figure 4(a) requires both seed-1 summaries")
+        plot_figure4a(folder, runs, chunk, dedicated_rails, primary_only=True)
+        return
     with (folder / "collectives.csv").open("w", newline="") as stream:
         columns = ("seed", "mode", "cct_ns", "peak_steps", "peak_egress_steps", "marks",
                    "first_mark_ns", "traced_feedback", "wall_seconds", "peak_rss_kib", "log_bytes",
@@ -211,26 +220,10 @@ def plot(output, chunk, dedicated_rails=False):
         writer = csv.DictWriter(stream, columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows(runs[k] for k in sorted(runs))
-    labels = {"off": "DCQCN", "on": "Adaptive Symphony", "late": "Late start"}
     if (1, "off") in runs:
-        fig, ax = plt.subplots(figsize=(7, 4))
-        with (folder / "figure4a_points.csv").open("w", newline="") as stream:
-            writer = csv.writer(stream)
-            writer.writerow(("mode", "time_ns", "active_steps"))
-            for mode in labels:
-                if (1, mode) in runs:
-                    t, steps = zip(*runs[1, mode]["timeline"])
-                    writer.writerows((mode, x, y) for x, y in zip(t, steps))
-                    ax.step([x / 1e6 for x in t], steps, where="post", label=labels[mode])
-            floor_ns = round((1 if dedicated_rails else 4) * 62 * chunk * 8 / 10_000_000_000 * 1e9)
-            writer.writerows([("payload_floor", 0, 1), ("payload_floor", floor_ns, 1)])
-            ax.plot([0, floor_ns / 1e6], [1, 1], "--", label="Dedicated NIC payload floor" if dedicated_rails
-                    else "Shared NIC payload floor")
-        ax.set(xlabel="Time from collective start (ms)", ylabel="Active logical steps",
-               title="Figure 4(a) reconstruction · seed 1")
-        ax.legend()
-        save(fig, folder / "figure4a")
+        plot_figure4a(folder, runs, chunk, dedicated_rails)
     if paired:
+        labels = {"off": "DCQCN", "on": "Adaptive Symphony"}
         with (folder / "paired_cct.csv").open("w", newline="") as stream:
             writer = csv.writer(stream)
             writer.writerow(("seed", "off_ns", "on_ns", "on_to_off"))
@@ -254,6 +247,32 @@ def plot(output, chunk, dedicated_rails=False):
         save(fig, folder / "figure4b")
 
 
+def plot_figure4a(folder, runs, chunk, dedicated_rails, primary_only=False):
+    import matplotlib.pyplot as plt
+
+    labels = {"off": "DCQCN", "on": "Adaptive Symphony"}
+    if not primary_only:
+        labels["late"] = "Late start"
+    fig, ax = plt.subplots(figsize=(7, 4))
+    with (folder / "figure4a_points.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("mode", "time_ns", "active_steps"))
+        for mode, label in labels.items():
+            if (1, mode) in runs:
+                t, steps = zip(*runs[1, mode]["timeline"])
+                writer.writerows((mode, x, y) for x, y in zip(t, steps))
+                ax.step([x / 1e6 for x in t], steps, where="post", label=label)
+        if not primary_only:
+            floor_ns = round((1 if dedicated_rails else 4) * 62 * chunk * 8 / 10_000_000_000 * 1e9)
+            writer.writerows([("payload_floor", 0, 1), ("payload_floor", floor_ns, 1)])
+            label = "Dedicated NIC payload floor" if dedicated_rails else "Shared NIC payload floor"
+            ax.plot([0, floor_ns / 1e6], [1, 1], "--", label=label)
+    ax.set(xlabel="Time from collective start (ms)", ylabel="Active logical steps",
+           title="Figure 4(a) reconstruction · seed 1")
+    ax.legend()
+    save(fig, folder / "figure4a")
+
+
 def save(fig, path):
     import matplotlib.pyplot as plt
 
@@ -271,12 +290,20 @@ def main():
     parser.add_argument("--seeds", type=int, nargs="+", default=[1])
     parser.add_argument("--modes", nargs="+", choices=("off", "on", "late"), default=["off", "on"])
     parser.add_argument("--dedicated-rails", action="store_true")
+    parser.add_argument("--dcqcn-alpha-interval-us", type=int,
+                        help="override the RNIC DCQCN alpha-update period in microseconds")
     parser.add_argument("--detailed", action="store_true")
     parser.add_argument("--workers", type=int, default=1)
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--plot-only", action="store_true")
     action.add_argument("--run-only", action="store_true")
+    parser.add_argument("--primary-only", action="store_true",
+                        help="with --plot-only, render Figure 4(a) with DCQCN and Adaptive Symphony")
     args = parser.parse_args()
+    if args.primary_only and not args.plot_only:
+        parser.error("--primary-only requires --plot-only")
+    if args.dcqcn_alpha_interval_us is not None and args.dcqcn_alpha_interval_us <= 0:
+        parser.error("--dcqcn-alpha-interval-us must be positive")
     args.output = args.output.resolve()
     if args.dedicated_rails:
         args.output /= "dedicated-rails"
@@ -289,7 +316,7 @@ def main():
     if any(char.isspace() for char in str(args.output)):
         parser.error("output path cannot contain whitespace")
     if args.plot_only:
-        plot(args.output, args.chunk, args.dedicated_rails)
+        plot(args.output, args.chunk, args.dedicated_rails, primary_only=args.primary_only)
         return
     if args.build is None:
         parser.error("--build is required unless using --plot-only")
